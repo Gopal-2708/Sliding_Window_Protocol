@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Virtual Labs – Computer Networks Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="site-header">
+  <div class="header-left">
+    <div class="logo-block">
+      <div class="logo-icon">⚗</div>
+      <div class="logo-text">
+        <span class="logo-main">Virtual Labs</span>
+        <span class="logo-sub">Powered by MHRD, Govt. of India</span>
+      </div>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="header-title">Computer Networks Lab</div>
+    <div class="header-subtitle">Sliding Window Protocol – Go-Back-N ARQ</div>
+  </div>
+  <div class="header-right">
+    <button class="hdr-btn" onclick="alert('Thank you for rating!')">★ Rate Us</button>
+    <button class="hdr-btn" onclick="alert('Bug report submitted!')">⚑ Report Bug</button>
+  </div>
+</header>
+<div class="header-accent-bar"></div>
+
+<!-- ===================== BODY LAYOUT ===================== -->
+<div class="page-layout">
+
+  <!-- LEFT SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-label">EXPERIMENT MENU</div>
+    <ul class="nav-list">
+      <li class="nav-item active" data-section="aim">
+        <span class="nav-icon">◈</span> Aim
+      </li>
+      <li class="nav-item" data-section="theory">
+        <span class="nav-icon">◈</span> Theory
+      </li>
+      <li class="nav-item" data-section="pretest">
+        <span class="nav-icon">◈</span> Pretest
+      </li>
+      <li class="nav-item" data-section="procedure">
+        <span class="nav-icon">◈</span> Procedure
+      </li>
+      <li class="nav-item" data-section="simulation">
+        <span class="nav-icon">◈</span> Simulation
+      </li>
+      <li class="nav-item" data-section="posttest">
+        <span class="nav-icon">◈</span> Posttest
+      </li>
+      <li class="nav-item" data-section="references">
+        <span class="nav-icon">◈</span> References
+      </li>
+      <li class="nav-item" data-section="contributors">
+        <span class="nav-icon">◈</span> Contributors
+      </li>
+      <li class="nav-item" data-section="feedback">
+        <span class="nav-icon">◈</span> Feedback
+      </li>
+    </ul>
+    <div class="sidebar-footer">
+      <p>Experiment No. CN-07</p>
+      <p>Computer Networks Lab</p>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ============ AIM ============ -->
+    <section class="content-section active" id="aim">
+      <div class="section-header">
+        <h1>Aim</h1>
+        <div class="section-rule"></div>
+      </div>
+      <div class="section-body">
+        <p>The objective of this experiment is to provide students with a thorough understanding of the <strong>Sliding Window Protocol</strong>, with specific focus on the <strong>Go-Back-N Automatic Repeat reQuest (ARQ)</strong> scheme used in data-link and transport layer communication.</p>
+
+        <h3>Upon completion of this experiment, the student will be able to:</h3>
+        <ul>
+          <li>Understand the concept and motivation behind the Sliding Window Protocol as an improvement over Stop-and-Wait ARQ.</li>
+          <li>Comprehend the operational principles of the Go-Back-N ARQ protocol, including sender and receiver window behavior.</li>
+          <li>Analyze the roles and sizes of the <em>sender window</em> and <em>receiver window</em> in Go-Back-N.</li>
+          <li>Understand the cumulative acknowledgment mechanism and how sequence numbers are managed.</li>
+          <li>Observe the behavior of the protocol during frame loss, timeout, and retransmission events.</li>
+          <li>Compare the throughput and channel utilization efficiency of Go-Back-N against Stop-and-Wait ARQ.</li>
+          <li>Develop the ability to trace and verify protocol behavior through animated simulation.</li>
+        </ul>
+
+        <div class="info-box">
+          <strong>Experiment Context:</strong> This virtual experiment is part of the Computer Networks Laboratory curriculum and aligns with standard syllabus topics on Data Link Layer protocols, error control, and flow control mechanisms.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THEORY ============ -->
+    <section class="content-section" id="theory">
+      <div class="section-header">
+        <h1>Theory</h1>
+        <div class="section-rule"></div>
+      </div>
+      <div class="section-body">
+
+        <h2>1. Introduction to Sliding Window Protocol</h2>
+        <p>In data communication, reliability is ensured by ARQ (Automatic Repeat reQuest) protocols. The simplest such protocol, <strong>Stop-and-Wait ARQ</strong>, requires the sender to transmit a single frame and then halt transmission until an acknowledgment is received. While this is simple to implement, it is highly inefficient:</p>
+        <ul>
+          <li>The sender remains idle during the entire round-trip time (RTT) for most of the transmission period.</li>
+          <li>Channel utilization drops drastically as propagation delay increases relative to frame transmission time.</li>
+        </ul>
+        <p>The <strong>Sliding Window Protocol</strong> overcomes this limitation through <em>pipelining</em>: the sender is permitted to transmit multiple frames before receiving an acknowledgment. This keeps the channel busy and significantly improves efficiency.</p>
+
+        <h2>2. Go-Back-N ARQ</h2>
+        <p>Go-Back-N is one of two standard sliding window protocols (the other being Selective Repeat). Its key characteristics are:</p>
+        <ul>
+          <li>The sender maintains a window of up to <strong>N</strong> unacknowledged frames and transmits them continuously.</li>
+          <li>The receiver accepts frames <strong>strictly in order</strong>. If frame <em>k</em> is lost or corrupted, all subsequent frames (k+1, k+2, …) are <strong>discarded</strong> by the receiver, even if they arrive correctly.</li>
+          <li>Upon detecting a loss (via timeout or NAK), the sender <strong>retransmits frame k and all following frames</strong> in the window — hence the name "Go-Back-N".</li>
+        </ul>
+
+        <h2>3. Sender and Receiver Windows</h2>
+        <table class="theory-table">
+          <thead><tr><th>Parameter</th><th>Go-Back-N</th></tr></thead>
+          <tbody>
+            <tr><td>Sender Window Size</td><td>N (up to 2ⁿ – 1 for n-bit sequence numbers)</td></tr>
+            <tr><td>Receiver Window Size</td><td>1 (only one frame buffer)</td></tr>
+            <tr><td>Sequence Number Range</td><td>0 to 2ⁿ – 1</td></tr>
+            <tr><td>Out-of-order frames</td><td>Discarded</td></tr>
+          </tbody>
+        </table>
+        <p>Sequence numbers wrap around modulo 2ⁿ. The sender window encompasses frames from <em>base</em> to <em>base + N − 1</em>. As ACKs are received, the window <em>slides forward</em>.</p>
+
+        <h2>4. Acknowledgment Mechanism</h2>
+        <p>Go-Back-N uses <strong>cumulative acknowledgments</strong>. An ACK with number <em>k</em> means: "I have correctly received all frames up to and including frame <em>k-1</em>, and I am expecting frame <em>k</em> next." This means a single ACK can implicitly acknowledge multiple frames.</p>
+
+        <h2>5. Timeout and Retransmission</h2>
+        <p>If a timer expires before the sender receives an ACK for the oldest unacknowledged frame (the <em>base</em>), the sender assumes that frame was lost and takes the following action:</p>
+        <ul>
+          <li>Retransmits the lost frame and <strong>all subsequent frames</strong> currently in the window.</li>
+          <li>Resets the timer for the retransmitted frames.</li>
+        </ul>
+        <p>Similarly, if a <strong>NAK (Negative Acknowledgment)</strong> is received, the sender retransmits from the indicated frame.</p>
+
+        <h2>6. Visual Representation</h2>
+        <div class="diagram-area" id="theoryDiagram">
+          <canvas id="theoryCanvas" width="720" height="200"></canvas>
+          <p class="diagram-caption">Fig 1. Go-Back-N ARQ: Sender transmits frames 0–3 (window=4), frame 2 is lost, receiver discards frames 3, 4; sender retransmits from frame 2.</p>
+        </div>
+
+        <h2>7. Advantages and Limitations</h2>
+        <div class="two-col">
+          <div>
+            <h4>Advantages</h4>
+            <ul>
+              <li>Significantly better channel utilization compared to Stop-and-Wait.</li>
+              <li>Simpler receiver logic than Selective Repeat (no out-of-order buffering needed).</li>
+              <li>Easy to implement for reliable, ordered delivery.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Limitations</h4>
+            <ul>
+              <li>In a high-error environment, retransmitting multiple correct frames wastes bandwidth.</li>
+              <li>Throughput degrades significantly if errors are frequent.</li>
+              <li>Receiver cannot buffer out-of-order frames.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>8. Efficiency Formula</h2>
+        <div class="formula-box">
+          <p><strong>Efficiency (η) of Go-Back-N (no errors):</strong></p>
+          <p class="formula">η = N / (1 + 2a) &nbsp;&nbsp;&nbsp; where a = propagation delay / transmission time</p>
+          <p>If N ≥ 1 + 2a, the channel can be kept fully utilized. Otherwise, efficiency = N / (1 + 2a) &lt; 1.</p>
+          <p>This contrasts with Stop-and-Wait where η = 1 / (1 + 2a).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRETEST ============ -->
+    <section class="content-section" id="pretest">
+      <div class="section-header">
+        <h1>Pretest</h1>
+        <div class="section-rule"></div>
+      </div>
+      <div class="section-body">
+        <p class="quiz-intro">Answer all questions before proceeding to the simulation. This pretest assesses your prior knowledge of sliding window protocols.</p>
+        <form class="quiz-form" id="pretestForm">
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q1.</strong> What is the receiver window size in the Go-Back-N ARQ protocol?</p>
+            <label><input type="radio" name="pre_q1" value="a"> a) Equal to sender window size N</label>
+            <label><input type="radio" name="pre_q1" value="b"> b) 1</label>
+            <label><input type="radio" name="pre_q1" value="c"> c) N/2</label>
+            <label><input type="radio" name="pre_q1" value="d"> d) 2ⁿ</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q2.</strong> In Go-Back-N, if frame number 4 is lost, what does the receiver do with frame 5 which arrives correctly?</p>
+            <label><input type="radio" name="pre_q2" value="a"> a) Buffers it and waits for frame 4</label>
+            <label><input type="radio" name="pre_q2" value="b"> b) Sends a selective ACK for frame 5</label>
+            <label><input type="radio" name="pre_q2" value="c"> c) Discards it</label>
+            <label><input type="radio" name="pre_q2" value="d"> d) Accepts it and sends ACK 5</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q3.</strong> What type of acknowledgment is used in Go-Back-N?</p>
+            <label><input type="radio" name="pre_q3" value="a"> a) Selective ACK</label>
+            <label><input type="radio" name="pre_q3" value="b"> b) Negative ACK only</label>
+            <label><input type="radio" name="pre_q3" value="c"> c) Cumulative ACK</label>
+            <label><input type="radio" name="pre_q3" value="d"> d) Piggybacked ACK</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q4.</strong> Why is the Sliding Window Protocol more efficient than Stop-and-Wait?</p>
+            <label><input type="radio" name="pre_q4" value="a"> a) It uses smaller frame sizes</label>
+            <label><input type="radio" name="pre_q4" value="b"> b) It allows multiple frames to be in transit simultaneously</label>
+            <label><input type="radio" name="pre_q4" value="c"> c) It eliminates the need for acknowledgments</label>
+            <label><input type="radio" name="pre_q4" value="d"> d) It uses more sequence numbers</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q5.</strong> For Go-Back-N with n-bit sequence numbers, the maximum sender window size is:</p>
+            <label><input type="radio" name="pre_q5" value="a"> a) 2ⁿ</label>
+            <label><input type="radio" name="pre_q5" value="b"> b) 2ⁿ – 1</label>
+            <label><input type="radio" name="pre_q5" value="c"> c) n</label>
+            <label><input type="radio" name="pre_q5" value="d"> d) 2n</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q6.</strong> When a timeout occurs at the sender in Go-Back-N, it retransmits:</p>
+            <label><input type="radio" name="pre_q6" value="a"> a) Only the lost frame</label>
+            <label><input type="radio" name="pre_q6" value="b"> b) The entire window from the beginning</label>
+            <label><input type="radio" name="pre_q6" value="c"> c) The lost frame and all subsequent frames in the window</label>
+            <label><input type="radio" name="pre_q6" value="d"> d) The next frame after the lost one</label>
+          </div>
+
+          <div class="quiz-actions">
+            <button type="button" class="btn-primary" onclick="submitQuiz('pretestForm', pretestAnswers, 'pretestResult')">Submit Answers</button>
+          </div>
+        </form>
+        <div class="quiz-result" id="pretestResult"></div>
+      </div>
+    </section>
+
+    <!-- ============ PROCEDURE ============ -->
+    <section class="content-section" id="procedure">
+      <div class="section-header">
+        <h1>Procedure</h1>
+        <div class="section-rule"></div>
+      </div>
+      <div class="section-body">
+        <p>Follow the steps below carefully to conduct the virtual lab experiment on Go-Back-N ARQ. Read all instructions before proceeding to the Simulation panel.</p>
+
+        <ol class="procedure-list">
+          <li>
+            <strong>Navigate to the Simulation Section</strong><br/>
+            Click on <em>Simulation</em> in the left sidebar to access the interactive simulation panel.
+          </li>
+          <li>
+            <strong>Set Total Number of Frames</strong><br/>
+            In the control panel, enter the total number of frames to be transmitted by the sender (recommended: 8 to 12 frames for a complete observation).
+          </li>
+          <li>
+            <strong>Set the Sender Window Size (N)</strong><br/>
+            Enter the desired sender window size. Observe that the window size determines how many frames can be outstanding (unacknowledged) at any time. Try values such as 3, 4, or 5 to compare behavior.
+          </li>
+          <li>
+            <strong>Configure Frame Loss (Optional)</strong><br/>
+            Select the frame number to be deliberately lost during transmission, or use the <em>Introduce Frame Loss</em> button during the simulation to trigger a loss event at runtime.
+          </li>
+          <li>
+            <strong>Adjust Simulation Speed</strong><br/>
+            Use the speed control slider to set a comfortable animation speed. A slower speed is recommended for first-time observation.
+          </li>
+          <li>
+            <strong>Start the Simulation</strong><br/>
+            Click the <em>Start</em> button. Observe the sender transmitting frames up to the window size while simultaneously receiving ACKs from the receiver.
+          </li>
+          <li>
+            <strong>Observe Sender Window Sliding</strong><br/>
+            As ACKs are received, note how the sender window slides forward, allowing new frames to be sent. The <em>base</em> pointer advances with each acknowledged frame.
+          </li>
+          <li>
+            <strong>Observe Frame Loss and Timeout</strong><br/>
+            When a frame is lost, observe that the receiver discards subsequent out-of-order frames and continues sending duplicate ACKs for the last correctly received frame. The sender timer expires, triggering retransmission.
+          </li>
+          <li>
+            <strong>Observe Retransmission Behavior</strong><br/>
+            After timeout, the sender retransmits from the lost frame onward. Observe all retransmitted frames highlighted in the visualization and the event log.
+          </li>
+          <li>
+            <strong>Record Observations</strong><br/>
+            Note the total number of retransmissions, the window behavior, and compare with Stop-and-Wait to appreciate efficiency improvements.
+          </li>
+          <li>
+            <strong>Reset and Experiment</strong><br/>
+            Click <em>Reset</em> to restart the simulation with different parameters. Try increasing the window size and observe the effect on throughput.
+          </li>
+          <li>
+            <strong>Proceed to Posttest</strong><br/>
+            After completing the simulation, navigate to the <em>Posttest</em> section to assess your understanding of the observed behavior.
+          </li>
+        </ol>
+
+        <div class="info-box">
+          <strong>Note:</strong> The simulation implements a simplified model of Go-Back-N for visualization purposes. Actual implementations involve bit-level operations, network layers, and hardware timing.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SIMULATION ============ -->
+    <section class="content-section" id="simulation">
+      <div class="section-header">
+        <h1>Simulation</h1>
+        <div class="section-rule"></div>
+      </div>
+      <div class="section-body sim-body">
+
+        <!-- Controls -->
+        <div class="sim-controls">
+          <div class="ctrl-group">
+            <label>Total Frames</label>
+            <input type="number" id="simTotalFrames" value="10" min="4" max="20"/>
+          </div>
+          <div class="ctrl-group">
+            <label>Window Size (N)</label>
+            <input type="number" id="simWindowSize" value="4" min="2" max="8"/>
+          </div>
+          <div class="ctrl-group">
+            <label>Lost Frame #</label>
+            <input type="number" id="simLostFrame" value="3" min="0" max="19"/>
+          </div>
+          <div class="ctrl-group">
+            <label>Speed</label>
+            <select id="simSpeed">
+              <option value="1200">Slow</option>
+              <option value="800" selected>Medium</option>
+              <option value="450">Fast</option>
+            </select>
+          </div>
+        </div>
+        <div class="sim-buttons">
+          <button class="btn-primary" id="btnStart" onclick="simStart()">▶ Start</button>
+          <button class="btn-secondary" id="btnPause" onclick="simPause()" disabled>⏸ Pause</button>
+          <button class="btn-secondary" id="btnResume" onclick="simResume()" disabled>▶ Resume</button>
+          <button class="btn-secondary" onclick="simReset()">↺ Reset</button>
+          <button class="btn-warn" onclick="simIntroduceLoss()">✕ Introduce Loss</button>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="sim-status-bar">
+          <div class="stat-item"><span class="stat-label">Sender Base</span><span class="stat-val" id="statBase">–</span></div>
+          <div class="stat-item"><span class="stat-label">Next Seq</span><span class="stat-val" id="statNext">–</span></div>
+          <div class="stat-item"><span class="stat-label">Window Size</span><span class="stat-val" id="statWin">–</span></div>
+          <div class="stat-item"><span class="stat-label">Last ACK</span><span class="stat-val" id="statAck">–</span></div>
+          <div class="stat-item"><span class="stat-label">Lost Frame</span><span class="stat-val" id="statLost">–</span></div>
+          <div class="stat-item"><span class="stat-label">Retransmissions</span><span class="stat-val" id="statRetx">0</span></div>
+          <div class="stat-item"><span class="stat-label">Status</span><span class="stat-val" id="statStatus">Idle</span></div>
+        </div>
+
+        <!-- Canvas -->
+        <div class="canvas-wrapper">
+          <canvas id="simCanvas" width="860" height="300"></canvas>
+        </div>
+
+        <!-- Frame Legend -->
+        <div class="sim-legend">
+          <span class="leg-item"><span class="leg-swatch sent"></span> Sent</span>
+          <span class="leg-item"><span class="leg-swatch acked"></span> Acknowledged</span>
+          <span class="leg-item"><span class="leg-swatch lost"></span> Lost</span>
+          <span class="leg-item"><span class="leg-swatch retx"></span> Retransmitted</span>
+          <span class="leg-item"><span class="leg-swatch window"></span> In Window</span>
+        </div>
+
+        <!-- Event Log -->
+        <div class="event-log-wrapper">
+          <div class="event-log-title">Event Log</div>
+          <div class="event-log" id="eventLog"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ POSTTEST ============ -->
+    <section class="content-section" id="posttest">
+      <div class="section-header">
+        <h1>Posttest</h1>
+        <div class="section-rule"></div>
+      </div>
+      <div class="section-body">
+        <p class="quiz-intro">Answer all questions after completing the simulation. This posttest evaluates your understanding of the Go-Back-N ARQ protocol.</p>
+        <form class="quiz-form" id="posttestForm">
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q1.</strong> In Go-Back-N, ACK number 5 from the receiver means:</p>
+            <label><input type="radio" name="post_q1" value="a"> a) Frame 5 has been received correctly</label>
+            <label><input type="radio" name="post_q1" value="b"> b) Frames 0 through 4 have been received correctly, expecting frame 5 next</label>
+            <label><input type="radio" name="post_q1" value="c"> c) Only frame 5 is acknowledged</label>
+            <label><input type="radio" name="post_q1" value="d"> d) The receiver is discarding frame 5</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q2.</strong> How does the sender window advance in Go-Back-N?</p>
+            <label><input type="radio" name="post_q2" value="a"> a) After each frame is transmitted</label>
+            <label><input type="radio" name="post_q2" value="b"> b) When a cumulative ACK is received, the base advances to the ACK number</label>
+            <label><input type="radio" name="post_q2" value="c"> c) At fixed time intervals</label>
+            <label><input type="radio" name="post_q2" value="d"> d) Only after all frames are acknowledged</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q3.</strong> Which statement best describes the difference between Go-Back-N and Selective Repeat?</p>
+            <label><input type="radio" name="post_q3" value="a"> a) Go-Back-N has a larger receiver window</label>
+            <label><input type="radio" name="post_q3" value="b"> b) Selective Repeat retransmits only the lost frame; Go-Back-N retransmits the lost frame and all subsequent ones</label>
+            <label><input type="radio" name="post_q3" value="c"> c) Go-Back-N does not use acknowledgments</label>
+            <label><input type="radio" name="post_q3" value="d"> d) Selective Repeat requires a window size of 1</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q4.</strong> If the window size N = 1 in Go-Back-N, the behavior becomes equivalent to:</p>
+            <label><input type="radio" name="post_q4" value="a"> a) Selective Repeat ARQ</label>
+            <label><input type="radio" name="post_q4" value="b"> b) Stop-and-Wait ARQ</label>
+            <label><input type="radio" name="post_q4" value="c"> c) Pure ACK protocol</label>
+            <label><input type="radio" name="post_q4" value="d"> d) CSMA/CD</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q5.</strong> Why does Go-Back-N waste bandwidth during retransmission?</p>
+            <label><input type="radio" name="post_q5" value="a"> a) Because it doubles the frame size</label>
+            <label><input type="radio" name="post_q5" value="b"> b) Because it retransmits frames that were correctly received by the receiver</label>
+            <label><input type="radio" name="post_q5" value="c"> c) Because the ACK is delayed unnecessarily</label>
+            <label><input type="radio" name="post_q5" value="d"> d) Because the sender waits too long before retransmitting</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q6.</strong> In Go-Back-N with a 3-bit sequence number, the maximum window size is:</p>
+            <label><input type="radio" name="post_q6" value="a"> a) 8</label>
+            <label><input type="radio" name="post_q6" value="b"> b) 6</label>
+            <label><input type="radio" name="post_q6" value="c"> c) 7</label>
+            <label><input type="radio" name="post_q6" value="d"> d) 4</label>
+          </div>
+
+          <div class="quiz-question">
+            <p class="q-text"><strong>Q7.</strong> What happens to the receiver's expected sequence number when it discards an out-of-order frame?</p>
+            <label><input type="radio" name="post_q7" value="a"> a) It increments</label>
+            <label><input type="radio" name="post_q7" value="b"> b) It decrements</label>
+            <label><input type="radio" name="post_q7" value="c"> c) It remains unchanged; receiver keeps expecting the same frame</label>
+            <label><input type="radio" name="post_q7" value="d"> d) It resets to zero</label>
+          </div>
+
+          <div class="quiz-actions">
+            <button type="button" class="btn-primary" onclick="submitQuiz('posttestForm', posttestAnswers, 'posttestResult')">Submit Answers</button>
+          </div>
+        </form>
+        <div class="quiz-result" id="posttestResult"></div>
+      </div>
+    </section>
+
+    <!-- ============ REFERENCES ============ -->
+    <section class="content-section" id="references">
+      <div class="section-header">
+        <h1>References</h1>
+        <div class="section-rule"></div>
+      </div>
+      <div class="section-body">
+        <ol class="references-list">
+          <li>
+            Forouzan, Behrouz A. <em>Data Communications and Networking</em>, 5th Edition. McGraw-Hill Education, 2012. (Chapter 11: Data Link Control)
+          </li>
+          <li>
+            Tanenbaum, Andrew S. and Wetherall, David J. <em>Computer Networks</em>, 5th Edition. Pearson Education, 2011. (Chapter 3: The Data Link Layer)
+          </li>
+          <li>
+            Kurose, James F. and Ross, Keith W. <em>Computer Networking: A Top-Down Approach</em>, 8th Edition. Pearson, 2021. (Chapter 3: Transport Layer – Reliable Data Transfer)
+          </li>
+          <li>
+            Stallings, William. <em>Data and Computer Communications</em>, 10th Edition. Pearson, 2013.
+          </li>
+          <li>
+            Virtual Labs, IIT Bombay – Computer Networks Virtual Laboratory. Ministry of Education, Govt. of India. Available: <em>https://vlabs.iitb.ac.in</em>
+          </li>
+          <li>
+            Peterson, Larry L. and Davie, Bruce S. <em>Computer Networks: A Systems Approach</em>, 5th Edition. Morgan Kaufmann, 2011.
+          </li>
+          <li>
+            NPTEL Lecture Notes – <em>Computer Networks</em>, IIT Kharagpur. Available: <em>https://nptel.ac.in</em>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ CONTRIBUTORS ============ -->
+    <section class="content-section" id="contributors">
+      <div class="section-header">
+        <h1>Contributors</h1>
+        <div class="section-rule"></div>
+      </div>
+      <div class="section-body">
+        <p>The following individuals contributed to the design, development, and validation of this virtual laboratory experiment.</p>
+
+        <div class="contributors-grid">
+          <div class="contributor-card">
+            <div class="contrib-role">Principal Investigator</div>
+            <div class="contrib-name">Prof.Rakshak Sood </div>
+            <div class="contrib-detail">Professor, Department of Electronics & Computer Science &amp; Engineering</div>
+            <div class="contrib-detail">Vidyalankar Institute of Technology</div>
+          </div>
+          <div class="contributor-card">
+            <div class="contrib-role">Lab Developer</div>
+            <div class="contrib-name">Gopal Prusty</div>
+            <div class="contrib-detail">Roll No: 23108B0003</div>
+            <div class="contrib-detail">Electronics & Computer Science &amp; Engineering</div>
+            <div class="contrib-detail">Vidyalankar Institute of Technology</div>
+          </div>
+        <div class="info-box" style="margin-top:1.5rem">
+          <strong>Course:</strong> Computer Networks Lab (CN-L) &nbsp;|&nbsp;
+          <strong>Semester:</strong> VI &nbsp;|&nbsp;
+          <strong>Academic Year:</strong> 2026-2027
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEEDBACK ============ -->
+    <section class="content-section" id="feedback">
+      <div class="section-header">
+        <h1>Feedback</h1>
+        <div class="section-rule"></div>
+      </div>
+      <div class="section-body">
+        <p>We value your feedback to improve the quality of this virtual laboratory experiment. Please fill in the form below.</p>
+        <div class="feedback-form" id="feedbackForm">
+          <div class="form-row">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="fbName" placeholder="Enter your name" />
+          </div>
+          <div class="form-row">
+            <label>Email Address <span class="opt">(optional)</span></label>
+            <input type="email" id="fbEmail" placeholder="Enter your email" />
+          </div>
+          <div class="form-row">
+            <label>Institution / University</label>
+            <input type="text" id="fbInst" placeholder="Enter your institution name" />
+          </div>
+          <div class="form-row">
+            <label>Overall Rating <span class="req">*</span></label>
+            <select id="fbRating">
+              <option value="">-- Select Rating --</option>
+              <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+              <option value="4">⭐⭐⭐⭐ Good</option>
+              <option value="3">⭐⭐⭐ Average</option>
+              <option value="2">⭐⭐ Below Average</option>
+              <option value="1">⭐ Poor</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Comments / Suggestions</label>
+            <textarea id="fbComments" rows="4" placeholder="Share your observations or suggestions..."></textarea>
+          </div>
+          <div class="form-row">
+            <button class="btn-primary" onclick="submitFeedback()">Submit Feedback</button>
+          </div>
+        </div>
+        <div class="feedback-success" id="feedbackSuccess" style="display:none">
+          <div class="success-icon">✔</div>
+          <h3>Thank you for your feedback!</h3>
+          <p>Your response has been recorded. It will help us improve the quality of this experiment.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <p>Virtual Labs &copy; 2024 | Ministry of Education, Govt. of India | Computer Networks Lab | Experiment CN-07</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
